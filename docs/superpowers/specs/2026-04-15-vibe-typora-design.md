@@ -63,10 +63,16 @@ The MCP server starts automatically when the app launches. It listens on `http:/
 3. Claude Code processes and calls `replace_selection(newText)` → main process sends IPC message to renderer → TipTap executes the replacement
 4. Editor updates in real time
 
-**Skill file responsibilities:**
-- Instructs Claude Code to register `http://localhost:7749` as an MCP server
-- Documents the 5 tools and their typical usage patterns
-- Distributed at `skill/vibe-typora.md`; users copy it to their own `.claude/plugins/` directory to activate
+**Skill file responsibilities (`skill/vibe-typora.md`):**
+- Describes the 5 tools and typical usage patterns (behavioral guide for Claude Code)
+- Users copy it to their `.claude/plugins/` directory to activate the skill
+
+**MCP server registration (`skill/.mcp.json` snippet included in the repo):**
+- Users add the following to their project's `.mcp.json` (or global `~/.claude/claude.json`) to register the server:
+  ```json
+  { "mcpServers": { "vibe-typora": { "url": "http://localhost:7749" } } }
+  ```
+- The skill and the MCP registration are two separate steps; the repo ships both so users have everything in one place
 
 ---
 
