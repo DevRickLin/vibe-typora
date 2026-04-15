@@ -2,6 +2,7 @@
   "name": "vibe-typora",
   "version": "0.1.0",
   "description": "Lightweight Markdown editor with embedded MCP server",
+  "private": true,
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
