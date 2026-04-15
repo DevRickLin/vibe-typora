@@ -33,6 +33,12 @@ describe('file-manager', () => {
       writeFileSync(txtFile, 'hello')
       expect(() => readFile(txtFile)).toThrow('Only .md files are supported')
     })
+
+    it('accepts uppercase .MD extension', () => {
+      const upperFile = join(tmpDir, 'README.MD')
+      writeFileSync(upperFile, '# Upper')
+      expect(readFile(upperFile)).toBe('# Upper')
+    })
   })
 
   describe('writeFile', () => {
