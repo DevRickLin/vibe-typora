@@ -15,23 +15,31 @@ export interface EditorBridge {
 export async function createMcpServer(bridge: EditorBridge, port = 7749): Promise<Server> {
   const server = new McpServer({ name: 'vibe-typora', version: '0.1.0' })
 
-  server.tool(
+  server.registerTool(
     'get_open_file',
-    'Get the currently open file path and full Markdown content',
-    {},
+    { description: 'Get the currently open file path and full Markdown content' },
     async () => {
-      const file = await bridge.getOpenFile()
-      if (!file) {
-        return { content: [{ type: 'text' as const, text: 'No file is currently open' }] }
+      try {
+        const file = await bridge.getOpenFile()
+        if (!file) {
+          return { content: [{ type: 'text' as const, text: 'No file is currently open' }] }
+        }
+        return { content: [{ type: 'text' as const, text: JSON.stringify(file) }] }
+      } catch (e) {
+        return {
+          content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }],
+          isError: true
+        }
       }
-      return { content: [{ type: 'text' as const, text: JSON.stringify(file) }] }
     }
   )
 
-  server.tool(
+  server.registerTool(
     'read_file',
-    'Read a Markdown file from disk by its absolute path',
-    { path: z.string().describe('Absolute path to the .md file') },
+    {
+      description: 'Read a Markdown file from disk by its absolute path',
+      inputSchema: { path: z.string().describe('Absolute path to the .md file') }
+    },
     async ({ path }) => {
       try {
         const content = bridge.readFile(path)
@@ -45,12 +53,14 @@ export async function createMcpServer(bridge: EditorBridge, port = 7749): Promis
     }
   )
 
-  server.tool(
+  server.registerTool(
     'write_file',
-    'Write Markdown content to a file and reload it in the editor',
     {
-      path: z.string().describe('Absolute path to the .md file'),
-      content: z.string().describe('Full Markdown content to write')
+      description: 'Write Markdown content to a file and reload it in the editor',
+      inputSchema: {
+        path: z.string().describe('Absolute path to the .md file'),
+        content: z.string().describe('Full Markdown content to write')
+      }
     },
     async ({ path, content }) => {
       try {
@@ -65,23 +75,38 @@ export async function createMcpServer(bridge: EditorBridge, port = 7749): Promis
     }
   )
 
-  server.tool(
+  server.registerTool(
     'get_selection',
-    'Get the text currently selected in the editor (empty string if no selection)',
-    {},
+    { description: 'Get the text currently selected in the editor (empty string if no selection)' },
     async () => {
-      const text = await bridge.getSelection()
-      return { content: [{ type: 'text' as const, text: text }] }
+      try {
+        const text = await bridge.getSelection()
+        return { content: [{ type: 'text' as const, text: text }] }
+      } catch (e) {
+        return {
+          content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }],
+          isError: true
+        }
+      }
     }
   )
 
-  server.tool(
+  server.registerTool(
     'replace_selection',
-    'Replace the current editor selection with new text',
-    { text: z.string().describe('Replacement text') },
+    {
+      description: 'Replace the current editor selection with new text',
+      inputSchema: { text: z.string().describe('Replacement text') }
+    },
     async ({ text }) => {
-      await bridge.replaceSelection(text)
-      return { content: [{ type: 'text' as const, text: 'Selection replaced' }] }
+      try {
+        await bridge.replaceSelection(text)
+        return { content: [{ type: 'text' as const, text: 'Selection replaced' }] }
+      } catch (e) {
+        return {
+          content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }],
+          isError: true
+        }
+      }
     }
   )
 
