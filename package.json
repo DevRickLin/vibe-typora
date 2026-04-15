@@ -1,0 +1,28 @@
+{
+  "name": "vibe-typora",
+  "version": "0.1.0",
+  "description": "Lightweight Markdown editor with embedded MCP server",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.11.5",
+    "electron": "^33.0.0",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.3.3",
+    "vitest": "^2.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.0",
+    "@tiptap/core": "^2.10.0",
+    "@tiptap/starter-kit": "^2.10.0",
+    "express": "^4.18.2",
+    "tiptap-markdown": "^0.8.10",
+    "zod": "^3.22.4"
+  }
+}
