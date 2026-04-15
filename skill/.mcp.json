@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "vibe-typora": {
+      "url": "http://localhost:7749/mcp"
+    }
+  }
+}
