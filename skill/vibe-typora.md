@@ -9,7 +9,7 @@ vibe-typora is a local Markdown editor with an embedded MCP server on `http://lo
 
 ## One-time Setup
 
-Add the MCP server to your project's `.mcp.json` (or `~/.claude/claude.json` for global access):
+Add the MCP server to your project's `.mcp.json` (or `~/.claude.json` for global access):
 
 ```json
 {
@@ -23,7 +23,7 @@ Add the MCP server to your project's `.mcp.json` (or `~/.claude/claude.json` for
 
 A ready-to-copy snippet lives at `skill/.mcp.json` in the vibe-typora repo.
 
-Then launch vibe-typora (`npm run dev` for development or `npm start` after building). The MCP server is available as long as the app is running.
+Then launch vibe-typora (`npm run dev` for development or `npx electron .` after building). The MCP server is available as long as the app is running.
 
 ## Available Tools
 

@@ -77,7 +77,9 @@ app.whenReady().then(async () => {
     readFile,
     writeFile(path: string, content: string): void {
       writeFile(path, content)
-      currentOpenFile = { path, content }
+      if (currentOpenFile?.path === path) {
+        currentOpenFile = { path, content }
+      }
       const win = mainWindow
       if (win) {
         loadFileInEditor(win, path, content).catch((e: Error) => {
