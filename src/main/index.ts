@@ -70,7 +70,7 @@ app.whenReady().then(async () => {
   const bridge = {
     async getOpenFile(): Promise<{ path: string; content: string } | null> {
       if (!currentOpenFile || !mainWindow) return null
-      // Return live editor content (may differ from last saved state)
+      if (mainWindow.webContents.isLoading()) return null  // renderer not ready yet
       const content = await getEditorContent(mainWindow)
       return { path: currentOpenFile.path, content }
     },
@@ -78,16 +78,23 @@ app.whenReady().then(async () => {
     writeFile(path: string, content: string): void {
       writeFile(path, content)
       currentOpenFile = { path, content }
-      if (mainWindow) {
-        loadFileInEditor(mainWindow, path, content).catch(console.error)
+      const win = mainWindow
+      if (win) {
+        loadFileInEditor(win, path, content).catch((e: Error) => {
+          if (!e.message?.includes('Object has been destroyed')) {
+            console.error(e)
+          }
+        })
       }
     },
     async getSelection(): Promise<string> {
       if (!mainWindow) return ''
+      if (mainWindow.webContents.isLoading()) return ''  // renderer not ready yet
       return getSelection(mainWindow)
     },
     async replaceSelection(text: string): Promise<void> {
       if (!mainWindow) return
+      if (mainWindow.webContents.isLoading()) return  // renderer not ready yet
       return replaceSelection(mainWindow, text)
     }
   }

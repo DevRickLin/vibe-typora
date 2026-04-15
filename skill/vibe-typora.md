@@ -23,7 +23,7 @@ Add the MCP server to your project's `.mcp.json` (or `~/.claude/claude.json` for
 
 A ready-to-copy snippet lives at `skill/.mcp.json` in the vibe-typora repo.
 
-Then launch vibe-typora. The MCP server is available as long as the app is running.
+Then launch vibe-typora (`npm run dev` for development or `npm start` after building). The MCP server is available as long as the app is running.
 
 ## Available Tools
 
@@ -31,7 +31,7 @@ Then launch vibe-typora. The MCP server is available as long as the app is runni
 Returns `{ path, content }` for the file currently open in the editor. Content reflects any unsaved edits. Returns a message if no file is open.
 
 ### `read_file(path)`
-Reads any `.md` file from disk by absolute path. Throws a structured error for non-.md paths.
+Reads any `.md` file from disk by absolute path. Returns a structured error response for non-.md paths.
 
 ### `write_file(path, content)`
 Overwrites a `.md` file with new Markdown content and immediately reloads it in the editor. Use this for full-document rewrites.
