@@ -19,8 +19,10 @@ declare global {
 
 let currentFilePath: string | null = null
 
+const editorEl = document.getElementById('editor')
+if (!editorEl) throw new Error('vibe-typora: #editor element not found in DOM')
 const editor = new Editor({
-  element: document.getElementById('editor')!,
+  element: editorEl,
   extensions: [StarterKit, Markdown],
   content: '# Welcome to vibe-typora\n\nOpen a file to get started.',
 })
@@ -34,8 +36,29 @@ window.editorAPI = {
     const { from, to } = editor.state.selection
     return editor.state.doc.textBetween(from, to, '\n')
   },
+  // Replaces the selected text with `text`, parsed as Markdown.
+  // Strategy: get full markdown, locate and replace the selected plain-text span,
+  // then reload the whole document via setContent (which tiptap-markdown parses as Markdown).
   replaceSelection(text: string): void {
-    editor.chain().focus().deleteSelection().insertContent(text).run()
+    const { from, to } = editor.state.selection
+    if (from === to) return // nothing selected
+
+    // Get the selected plain text to find its position in the markdown string
+    const selectedText = editor.state.doc.textBetween(from, to, '\n')
+    const fullMarkdown = editor.storage.markdown.getMarkdown()
+
+    // Find the first occurrence of the selected text in the markdown and replace it
+    const idx = fullMarkdown.indexOf(selectedText)
+    if (idx === -1) {
+      // Fallback: plain insert if we can't locate in markdown
+      editor.chain().focus().deleteSelection().insertContent(text).run()
+      return
+    }
+
+    const newMarkdown =
+      fullMarkdown.slice(0, idx) + text + fullMarkdown.slice(idx + selectedText.length)
+
+    editor.commands.setContent(newMarkdown)
   },
   loadFile(path: string, content: string): void {
     currentFilePath = path
